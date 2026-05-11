@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Xác suất có điều kiện & Công thức Bayes</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+
+:root{
+    --bg:#0f172a;
+    --card:#111c35;
+    --primary:#38bdf8;
+    --secondary:#818cf8;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --warning:#facc15;
+    --text:#f8fafc;
+    --soft:#cbd5e1;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Be Vietnam Pro',sans-serif;
+    background:linear-gradient(135deg,#020617,#0f172a,#111827);
+    color:var(--text);
+    overflow-x:hidden;
+}
+
+header{
+    position:sticky;
+    top:0;
+    z-index:999;
+    backdrop-filter:blur(10px);
+    background:rgba(15,23,42,.85);
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+nav{
+    max-width:1400px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 25px;
+}
+
+.logo{
+    font-size:1.3rem;
+    font-weight:700;
+    color:var(--primary);
+}
+
+.menu{
+    display:flex;
+    gap:20px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.menu a:hover{
+    color:var(--primary);
+}
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:40px;
+}
+
+.hero h1{
+    font-size:3rem;
+    line-height:1.2;
+    margin-bottom:20px;
+    background:linear-gradient(to right,#38bdf8,#818cf8);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.hero p{
+    max-width:900px;
+    line-height:1.8;
+    color:var(--soft);
+}
+
+.btn{
+    margin-top:30px;
+    padding:15px 35px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(to right,#0ea5e9,#6366f1);
+    color:white;
+    font-size:1rem;
+    cursor:pointer;
+    transition:.3s;
+    box-shadow:0 0 25px rgba(56,189,248,.35);
+}
+
+.btn:hover{
+    transform:translateY(-3px) scale(1.03);
+}
+
+.section{
+    max-width:1300px;
+    margin:auto;
+    padding:70px 25px;
+}
+
+.section-title{
+    font-size:2rem;
+    margin-bottom:30px;
+    color:#7dd3fc;
+}
+
+.card{
+    background:rgba(17,28,53,.8);
+    border:1px solid rgba(255,255,255,.08);
+    padding:30px;
+    border-radius:24px;
+    margin-bottom:30px;
+    box-shadow:0 10px 35px rgba(0,0,0,.35);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:25px;
+}
+
+.slider-box{
+    margin-top:20px;
+}
+
+input[type=range]{
+    width:100%;
+}
+
+.value{
+    margin-top:10px;
+    color:#7dd3fc;
+    font-weight:600;
+}
+
+.formula{
+    background:#020617;
+    padding:20px;
+    border-radius:20px;
+    margin-top:20px;
+    overflow:auto;
+    border-left:5px solid var(--primary);
+}
+
+.tree{
+    width:100%;
+    height:350px;
+    margin-top:20px;
+    border-radius:20px;
+    background:#020617;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid rgba(255,255,255,.1);
+    padding:15px;
+    text-align:center;
+}
+
+th{
+    background:#1e293b;
+}
+
+.highlight-green{
+    color:#22c55e;
+    font-weight:700;
+}
+
+.highlight-red{
+    color:#ef4444;
+    font-weight:700;
+}
+
+.quiz{
+    margin-top:20px;
+}
+
+.question{
+    background:#020617;
+    padding:20px;
+    border-radius:18px;
+    margin-bottom:20px;
+}
+
+.option{
+    background:#1e293b;
+    padding:12px;
+    margin-top:10px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.option:hover{
+    background:#334155;
+}
+
+.correct{
+    background:#166534 !important;
+}
+
+.wrong{
+    background:#991b1b !important;
+}
+
+.progress{
+    position:fixed;
+    top:0;
+    left:0;
+    height:5px;
+    background:linear-gradient(to right,#38bdf8,#818cf8);
+    width:0%;
+    z-index:9999;
+}
+
+.result{
+    text-align:center;
+    font-size:1.4rem;
+    margin-top:20px;
+}
+
+footer{
+    text-align:center;
+    padding:40px;
+    color:#94a3b8;
+}
+
+@media(max-width:768px){
+    .hero h1{
+        font-size:2rem;
+    }
+
+    .menu{
+        display:none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="progress" id="progressBar"></div>
+
+<header>
+<nav>
+<div class="logo">Xác suất Bayes</div>
+
+<div class="menu">
+<a href="#intro">Giới thiệu</a>
+<a href="#conditional">Xác suất có điều kiện</a>
+<a href="#total">Xác suất toàn phần</a>
+<a href="#bayes">Bayes</a>
+<a href="#quiz">Luyện tập</a>
+</div>
+</nav>
+</header>
+
+<section class="hero" id="intro">
+<h1>XÁC SUẤT CÓ ĐIỀU KIỆN<br>CÔNG THỨC TOÀN PHẦN & BAYES</h1>
+
+<p>
+Khám phá trực quan xác suất có điều kiện, sơ đồ cây xác suất,
+bảng dữ liệu thống kê 2×2 và công thức Bayes thông qua học liệu STEM hiện đại.
+</p>
+
+<button class="btn" onclick="scrollToSection('conditional')">
+Bắt đầu học
+</button>
+</section>
+
+<section class="section">
+
+<div class="card">
+<h2 class="section-title">Khởi động</h2>
+
+<p style="line-height:1.8">
+Một xét nghiệm y tế cho kết quả dương tính. 
+Liệu người đó chắc chắn mắc bệnh?
+</p>
+
+<div class="formula">
+\[
+P(B|A)=\frac{P(B)P(A|B)}{P(A)}
+\]
+</div>
+
+</div>
+
+</section>
+
+<section class="section" id="conditional">
+
+<h2 class="section-title">
+PHẦN A — XÁC SUẤT CÓ ĐIỀU KIỆN
+</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Điều chỉnh xác suất</h3>
+
+<div class="slider-box">
+<label>P(B)</label>
+<input type="range" min="0.1" max="1" step="0.01" value="0.5" id="pb">
+<div class="value" id="pbValue"></div>
+</div>
+
+<div class="slider-box">
+<label>P(A∩B)</label>
+<input type="range" min="0.01" max="0.5" step="0.01" value="0.2" id="pab">
+<div class="value" id="pabValue"></div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Công thức</h3>
+
+<div class="formula" id="conditionalFormula">
+\[
+P(A|B)=\frac{P(A\cap B)}{P(B)}
+\]
+</div>
+
+<div style="margin-top:20px;font-size:1.2rem">
+Kết quả:
+<span class="highlight-green" id="conditionalResult"></span>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="section" id="total">
+
+<h2 class="section-title">
+PHẦN B — CÔNG THỨC XÁC SUẤT TOÀN PHẦN
+</h2>
+
+<div class="card">
+
+<p>
+Ví dụ: Một nhà máy có 2 dây chuyền sản xuất.
+</p>
+
+<div class="formula">
+\[
+P(A)=P(B_1)P(A|B_1)+P(B_2)P(A|B_2)
+\]
+</div>
+
+<svg class="tree" viewBox="0 0 800 350">
+
+<line x1="100" y1="175" x2="300" y2="100" stroke="#38bdf8" stroke-width="4"/>
+<line x1="100" y1="175" x2="300" y2="250" stroke="#38bdf8" stroke-width="4"/>
+
+<line x1="300" y1="100" x2="550" y2="60" stroke="#22c55e" stroke-width="4"/>
+<line x1="300" y1="100" x2="550" y2="140" stroke="#ef4444" stroke-width="4"/>
+
+<line x1="300" y1="250" x2="550" y2="210" stroke="#22c55e" stroke-width="4"/>
+<line x1="300" y1="250" x2="550" y2="290" stroke="#ef4444" stroke-width="4"/>
+
+<circle cx="100" cy="175" r="12" fill="#38bdf8"/>
+<circle cx="300" cy="100" r="12" fill="#818cf8"/>
+<circle cx="300" cy="250" r="12" fill="#818cf8"/>
+
+<text x="320" y="95" fill="white">B₁</text>
+<text x="320" y="245" fill="white">B₂</text>
+
+<text x="560" y="65" fill="#22c55e">A</text>
+<text x="560" y="145" fill="#ef4444">Ā</text>
+
+<text x="560" y="215" fill="#22c55e">A</text>
+<text x="560" y="295" fill="#ef4444">Ā</text>
+
+</svg>
+
+</div>
+
+</section>
+
+<section class="section" id="bayes">
+
+<h2 class="section-title">
+PHẦN C — CÔNG THỨC BAYES
+</h2>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Thông số xét nghiệm</h3>
+
+<div class="slider-box">
+<label>Tỉ lệ mắc bệnh (%)</label>
+<input type="range" min="1" max="50" value="5" id="disease">
+<div class="value" id="diseaseValue"></div>
+</div>
+
+<div class="slider-box">
+<label>Độ nhạy (%)</label>
+<input type="range" min="50" max="100" value="90" id="sensitivity">
+<div class="value" id="sensitivityValue"></div>
+</div>
+
+<div class="slider-box">
+<label>Độ đặc hiệu (%)</label>
+<input type="range" min="50" max="100" value="95" id="specificity">
+<div class="value" id="specificityValue"></div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Xác suất Bayes</h3>
+
+<div class="formula">
+\[
+P(B|A)=\frac{P(B)P(A|B)}{P(A)}
+\]
+</div>
+
+<div style="margin-top:25px">
+Xác suất thật sự mắc bệnh khi test dương tính:
+</div>
+
+<div style="font-size:2rem;margin-top:15px;color:#38bdf8" id="bayesResult">
+0%
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Bảng dữ liệu thống kê 2×2</h3>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dương tính</th>
+<th>Âm tính</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<th>Mắc bệnh</th>
+<td id="tp"></td>
+<td id="fn"></td>
+</tr>
+
+<tr>
+<th>Không mắc bệnh</th>
+<td id="fp"></td>
+<td id="tn"></td>
+</tr>
+
+</tbody>
+</table>
+
+</div>
+
+</section>
+
+<section class="section" id="quiz">
+
+<h2 class="section-title">
+LUYỆN TẬP TƯƠNG TÁC
+</h2>
+
+<div class="quiz" id="quizContainer"></div>
+
+<button class="btn" onclick="submitQuiz()">Nộp bài</button>
+
+<div class="result" id="result"></div>
+
+</section>
+
+<footer>
+Học liệu STEM Toán 12 — Xác suất có điều kiện & Bayes
+</footer>
+
+<script>
+
+function scrollToSection(id){
+    document.getElementById(id).scrollIntoView({
+        behavior:'smooth'
+    });
+}
+
+const pb=document.getElementById('pb');
+const pab=document.getElementById('pab');
+
+function updateConditional(){
+
+    let pbVal=parseFloat(pb.value);
+    let pabVal=parseFloat(pab.value);
+
+    if(pabVal>pbVal){
+        pabVal=pbVal;
+    }
+
+    let result=(pabVal/pbVal).toFixed(3);
+
+    document.getElementById('pbValue').innerHTML=
+    "P(B) = "+pbVal;
+
+    document.getElementById('pabValue').innerHTML=
+    "P(A∩B) = "+pabVal;
+
+    document.getElementById('conditionalResult').innerHTML=
+    result;
+}
+
+pb.oninput=updateConditional;
+pab.oninput=updateConditional;
+
+updateConditional();
+
+const disease=document.getElementById('disease');
+const sensitivity=document.getElementById('sensitivity');
+const specificity=document.getElementById('specificity');
+
+function updateBayes(){
+
+    let prevalence=disease.value/100;
+    let sens=sensitivity.value/100;
+    let spec=specificity.value/100;
+
+    let tp=1000*prevalence*sens;
+    let fn=1000*prevalence*(1-sens);
+
+    let fp=1000*(1-prevalence)*(1-spec);
+    let tn=1000*(1-prevalence)*spec;
+
+    let bayes=tp/(tp+fp);
+
+    document.getElementById('bayesResult').innerHTML=
+    (bayes*100).toFixed(2)+"%";
+
+    document.getElementById('tp').innerHTML=
+    tp.toFixed(0);
+
+    document.getElementById('fn').innerHTML=
+    fn.toFixed(0);
+
+    document.getElementById('fp').innerHTML=
+    fp.toFixed(0);
+
+    document.getElementById('tn').innerHTML=
+    tn.toFixed(0);
+
+    document.getElementById('diseaseValue').innerHTML=
+    disease.value+"%";
+
+    document.getElementById('sensitivityValue').innerHTML=
+    sensitivity.value+"%";
+
+    document.getElementById('specificityValue').innerHTML=
+    specificity.value+"%";
+}
+
+disease.oninput=updateBayes;
+sensitivity.oninput=updateBayes;
+specificity.oninput=updateBayes;
+
+updateBayes();
+
+const questions=[
+
+{
+q:"Công thức xác suất có điều kiện là?",
+options:[
+"P(A|B)=P(A)/P(B)",
+"P(A|B)=P(A∩B)/P(B)",
+"P(A|B)=P(B)/P(A)",
+"P(A|B)=P(A)+P(B)"
+],
+answer:1
+},
+
+{
+q:"Công thức Bayes dùng để?",
+options:[
+"Tính trung bình",
+"Cập nhật xác suất khi có thông tin mới",
+"Tính đạo hàm",
+"Tính diện tích"
+],
+answer:1
+},
+
+{
+q:"Sơ đồ hình cây dùng để?",
+options:[
+"Vẽ hình học",
+"Biểu diễn các khả năng xảy ra",
+"Giải phương trình",
+"Tính tích phân"
+],
+answer:1
+},
+
+{
+q:"P(B₁)+P(B₂)=?",
+options:[
+"0",
+"1",
+"2",
+"0.5"
+],
+answer:1
+}
+
+];
+
+const quizContainer=document.getElementById('quizContainer');
+
+questions.forEach((item,index)=>{
+
+let div=document.createElement('div');
+div.className='question';
+
+div.innerHTML=`
+<h3>Câu ${index+1}</h3>
+<p>${item.q}</p>
+`;
+
+item.options.forEach((opt,i)=>{
+
+let option=document.createElement('div');
+option.className='option';
+option.innerHTML=opt;
+
+option.onclick=()=>{
+
+let all=option.parentElement.querySelectorAll('.option');
+
+all.forEach(o=>o.style.pointerEvents='none');
+
+if(i===item.answer){
+    option.classList.add('correct');
+    option.dataset.correct="true";
+}else{
+    option.classList.add('wrong');
+}
+
+};
+
+div.appendChild(option);
+
+});
+
+quizContainer.appendChild(div);
+
+});
+
+function submitQuiz(){
+
+let correct=document.querySelectorAll('[data-correct="true"]').length;
+
+document.getElementById('result').innerHTML=
+`Bạn trả lời đúng ${correct}/${questions.length} câu`;
+
+if(correct/questions.length>=0.8){
+    launchConfetti();
+}
+
+}
+
+function launchConfetti(){
+
+for(let i=0;i<100;i++){
+
+let conf=document.createElement('div');
+
+conf.style.position='fixed';
+conf.style.width='10px';
+conf.style.height='10px';
+conf.style.background=
+`hsl(${Math.random()*360},100%,50%)`;
+
+conf.style.left=Math.random()*100+'vw';
+conf.style.top='-20px';
+
+conf.style.borderRadius='50%';
+
+conf.style.zIndex='9999';
+
+document.body.appendChild(conf);
+
+let fall=Math.random()*5+3;
+
+conf.animate([
+{transform:'translateY(0) rotate(0deg)'},
+{transform:`translateY(100vh) rotate(720deg)`}
+],{
+duration:fall*1000
+});
+
+setTimeout(()=>conf.remove(),fall*1000);
+
+}
+
+}
+
+window.addEventListener('scroll',()=>{
+
+let scrollTop=document.documentElement.scrollTop;
+
+let height=
+document.documentElement.scrollHeight-
+document.documentElement.clientHeight;
+
+let scrolled=(scrollTop/height)*100;
+
+document.getElementById('progressBar').style.width=
+scrolled+"%";
+
+});
+
+</script>
+
+</body>
+</html>
